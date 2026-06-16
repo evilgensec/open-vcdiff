@@ -164,6 +164,21 @@ TEST_F(VCDiffAddressCacheTest, MaxLegalNearCacheSize) {
   EXPECT_TRUE(cache.Init());
 }
 
+// With the maximum near cache size and no SAME modes, the first SAME mode
+// number is VCD_MAX_MODES (256).  If that boundary is truncated to a byte it
+// becomes 0, which makes IsSameMode() match every mode and routes every COPY
+// into the empty same_addresses_ array (out-of-bounds).  Verify the boundary
+// is not truncated and that the modes are classified as NEAR, not SAME.
+TEST_F(VCDiffAddressCacheTest, MaxNearCacheSizeModeClassification) {
+  VCDiffAddressCache cache(VCD_MAX_MODES - 2, 0);
+  EXPECT_TRUE(cache.Init());
+  EXPECT_EQ(VCD_FIRST_NEAR_MODE + (VCD_MAX_MODES - 2), cache.FirstSameMode());
+  for (int mode = VCD_FIRST_NEAR_MODE; mode < VCD_MAX_MODES; ++mode) {
+    EXPECT_TRUE(cache.IsNearMode(static_cast<unsigned char>(mode)));
+    EXPECT_FALSE(cache.IsSameMode(static_cast<unsigned char>(mode)));
+  }
+}
+
 TEST_F(VCDiffAddressCacheTest, MaxLegalSameCacheSize) {
   VCDiffAddressCache cache(0, VCD_MAX_MODES - 2);
   EXPECT_TRUE(cache.Init());

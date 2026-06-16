@@ -65,7 +65,11 @@ class VCDiffAddressCache {
   // an element of the near_addresses_ array, where a recently-referenced
   // address is stored.
   //
-  static unsigned char FirstNearMode() {
+  // The mode-boundary values are computed as int rather than unsigned char:
+  // near_cache_size and same_cache_size may each be as large as
+  // VCD_MAX_MODES - 2, so VCD_FIRST_NEAR_MODE + near_cache_size() can reach
+  // VCD_MAX_MODES (256) and must not wrap around in a byte.
+  static int FirstNearMode() {
     return VCD_FIRST_NEAR_MODE;
   }
 
@@ -75,18 +79,17 @@ class VCDiffAddressCache {
   // 8 bits of the address are used to find the element of this block that
   // may match the desired address value.
   //
-  unsigned char FirstSameMode() const {
+  int FirstSameMode() const {
     return VCD_FIRST_NEAR_MODE + near_cache_size();
   }
 
-  // Returns the maximum valid mode number, which happens to be
-  // the last SAME mode.
+  // Returns the maximum valid mode number.
   //
-  unsigned char LastMode() const {
+  int LastMode() const {
     return FirstSameMode() + same_cache_size() - 1;
   }
 
-  static unsigned char DefaultLastMode() {
+  static int DefaultLastMode() {
     return VCD_FIRST_NEAR_MODE
         + kDefaultNearCacheSize + kDefaultSameCacheSize - 1;
   }
